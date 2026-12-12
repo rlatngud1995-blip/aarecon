@@ -5,7 +5,7 @@ from regions import SIDO
 import content as C
 
 # ───────── 설정 (도메인이 정해지면 SITE_URL만 바꾸고 다시 생성) ─────────
-SITE_URL = "https://www.aircon119.com"
+SITE_URL = "https://www.119aircon.com"
 BRAND = "에어컨119"
 PHONE = "010-9413-4686"
 PHONE_RAW = "01094134686"

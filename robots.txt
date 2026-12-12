@@ -40,4 +40,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://www.aircon119.com/sitemap.xml
+Sitemap: https://www.119aircon.com/sitemap.xml
