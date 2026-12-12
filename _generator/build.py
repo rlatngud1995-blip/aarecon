@@ -91,6 +91,57 @@ ICONS = {
  "pipe": '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="10" height="56" rx="2" fill="#c9d3df"/><path d="M40 6v52" stroke="#0d2b52" stroke-width="10" stroke-linecap="round"/><g fill="#ff5a1f"><rect x="14" y="14" width="34" height="6" rx="3"/><rect x="14" y="44" width="34" height="6" rx="3"/></g></svg>',
 }
 
+# ───────── 시공사례 사진 (_generator/cases/) ─────────
+# (파일, 구분, 제목, 설명)
+CASES = [
+    ("case-01.jpg", "before", "상가 앞 실외기 배관", "보온재가 햇빛에 삭아 겉 테이프가 찢어지고 검은 속살이 드러난 상태입니다."),
+    ("case-02.jpg", "after", "상가 앞 실외기 배관", "삭은 보온재를 걷어내고 새 보온재를 씌운 뒤 테이프를 아래에서 위로 감아 마감했습니다."),
+    ("case-05.jpg", "before", "다용도실 벽 배관", "보온재가 새까맣게 변색되고 벽 구멍 아래로 물자국이 흘러내린 상태입니다."),
+    ("case-06.jpg", "after", "다용도실 벽 배관", "변색된 보온재를 새 보온재로 교체해 벽면까지 깔끔하게 정리했습니다."),
+    ("case-07.jpg", "before", "보일러 옆 에어컨 배관", "오래된 보온재가 검게 삭아 보일러 배관 옆에서 눈에 띄던 현장입니다."),
+    ("case-08.jpg", "after", "보일러 옆 에어컨 배관", "새 보온재와 마감 테이프로 다시 감싸 주변 배관과 나란히 정돈했습니다."),
+    ("case-09.jpg", "before", "아파트 난간 위 실외기 배관", "테이프와 보온재가 부서져 동관이 그대로 드러난 앵글 실외기 배관입니다."),
+    ("case-10.jpg", "after", "아파트 난간 위 실외기 배관", "보온재를 새로 씌우고 테이핑한 뒤 난간에 고정해 처짐을 잡았습니다."),
+    ("case-03.jpg", "before", "아파트 창 아래 긴 배관", "창문 아래 턱을 따라 지나는 배관의 보온재가 누렇게 바래고 테이프로 덧댄 상태입니다."),
+    ("case-04.jpg", "after", "아파트 창 아래 긴 배관", "배관 전체를 새 보온재로 감싸고 일정한 간격으로 묶어 고정했습니다."),
+    ("case-14.jpg", "before", "고층 아파트 외벽 배관", "외벽을 따라 내려가는 긴 배관의 테이프가 갈기갈기 풀려 있던 현장입니다."),
+    ("case-13.jpg", "after", "아파트 난간 은박 보온 마감", "난간을 따라 지나는 배관을 은박 보온재로 감싸고 케이블타이로 고정했습니다."),
+    ("case-11.jpg", "before", "아파트 외벽 배관", "외벽을 따라 지나는 배관의 보온재가 해져 동관과 전선이 보이던 상태입니다."),
+    ("case-12.jpg", "after", "아파트 외벽 배관", "긴 외벽 구간을 끝까지 새 보온재로 감싸 마감했습니다."),
+    ("case-16.jpg", "before", "상가 건물 외벽 배관", "은박 보온재가 찢어지고 테이프가 너덜너덜하게 늘어진 상가 외벽 배관입니다."),
+    ("case-15.jpg", "after", "상가 건물 외벽 배관", "외벽을 타고 올라가는 배관 두 줄을 새로 감싸 짙은 색 테이프로 마감했습니다."),
+    ("case-17.jpg", "before", "주택 옥상 배관", "옥상 바닥을 지나는 배관 보온재가 햇빛에 삭아 하얗게 부스러지던 현장입니다."),
+    ("case-18.jpg", "work", "주택 옥상 배관", "낡은 보온재를 걷어내고 새 보온재를 배관에 씌우는 중입니다."),
+    ("case-19.jpg", "after", "아파트 앵글 실외기 배관", "실외기에 연결된 배관을 새 보온재와 테이프로 감아 둥글게 정리했습니다."),
+]
+BADGE = {"before": "시공 전", "after": "시공 후", "work": "작업 중"}
+
+def slider(items, lazy=True):
+    cards = "".join(
+        f'<figure class="sl-card"><span class="badge {k}">{BADGE[k]}</span>'
+        f'<img src="/assets/cases/{fn}" alt="{esc(t)} {BADGE[k]} 사진 - 에어컨 배관 보온재 교체" loading="{"lazy" if lazy else "eager"}" decoding="async">'
+        f'<figcaption><b>{esc(t)}</b>{esc(d)}</figcaption></figure>' for fn, k, t, d in items)
+    return (f'<div class="slider" aria-roledescription="carousel"><button class="sl-btn sl-prev" type="button" aria-label="이전 사진">‹</button>'
+            f'<div class="sl-track" tabindex="0">{cards}</div><button class="sl-btn sl-next" type="button" aria-label="다음 사진">›</button></div>')
+
+SLIDER_JS = """(function(){
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.slider').forEach(function(s){
+ var t=s.querySelector('.sl-track'),timer=null,hold=0;
+ function step(){var c=t.querySelector('.sl-card');return c?c.getBoundingClientRect().width+14:300;}
+ function next(){if(t.scrollLeft+t.clientWidth>=t.scrollWidth-8){t.scrollTo({left:0,behavior:'smooth'});}else{t.scrollBy({left:step(),behavior:'smooth'});}}
+ function prev(){if(t.scrollLeft<=4){t.scrollTo({left:t.scrollWidth,behavior:'smooth'});}else{t.scrollBy({left:-step(),behavior:'smooth'});}}
+ function pause(){hold=Date.now()+6000;}
+ s.querySelector('.sl-next').addEventListener('click',function(){pause();next();});
+ s.querySelector('.sl-prev').addEventListener('click',function(){pause();prev();});
+ ['pointerdown','touchstart','wheel','focusin'].forEach(function(e){t.addEventListener(e,pause,{passive:true});});
+ s.addEventListener('mouseenter',function(){hold=Infinity;});
+ s.addEventListener('mouseleave',function(){hold=Date.now()+1500;});
+ if(!reduce){timer=setInterval(function(){if(Date.now()>hold&&!document.hidden)next();},3500);}
+});
+})();
+"""
+
 # ───────── 공통 레이아웃 ─────────
 def page(path, title, desc, body, jsonld=None, crumbs=None, geo=None):
     canon = SITE_URL + path
@@ -134,11 +185,12 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, geo=None):
 <link rel="alternate" type="application/rss+xml" title="{BRAND}" href="{SITE_URL}/rss.xml">
 <link rel="alternate" type="text/plain" title="llms.txt" href="{SITE_URL}/llms.txt">
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/slider.js" defer></script>
 {ld_html}</head>
 <body>
 <header class="top"><div class="wrap">
 <a class="logo" href="/" aria-label="{BRAND} 홈"><span class="mark" aria-hidden="true">119</span>에어컨<b>119</b></a>
-<nav class="gnb">{nav}<a href="/area/">시공지역</a><a href="/guide/">관리 가이드</a></nav>
+<nav class="gnb">{nav}<a href="/cases/">시공사례</a><a href="/area/">시공지역</a><a href="/guide/">관리 가이드</a></nav>
 <a class="tel" href="tel:{PHONE_RAW}">{PHONE}</a>
 </div></header>
 <main>
@@ -149,7 +201,7 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, geo=None):
 <p class="f-brand">{BRAND}</p>
 <p>에어컨 실외기 배관 보온재 교체 · 보온 테이핑 · 배관 정리 | 시공 지역: {AREA_TEXT}</p>
 <p>대표번호 <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
-<p class="f-links"><a href="/">홈</a> <a href="/area/">시공지역</a> <a href="/guide/">배관 보온 관리 가이드</a> {''.join(f'<a href="/service/{s["slug"]}/">{s["name"]}</a> ' for s in SERVICES)}</p>
+<p class="f-links"><a href="/">홈</a> <a href="/cases/">시공사례</a> <a href="/area/">시공지역</a> <a href="/guide/">배관 보온 관리 가이드</a> {''.join(f'<a href="/service/{s["slug"]}/">{s["name"]}</a> ' for s in SERVICES)}</p>
 <p class="copy">© {datetime.date.today().year} {BRAND}</p>
 </div></footer>
 <div class="callbar"><a class="c-tel" href="tel:{PHONE_RAW}">전화 상담</a><a class="c-sms" href="sms:{PHONE_RAW}">배관 사진 문자로 보내기</a></div>
@@ -250,7 +302,7 @@ def build_home():
 {HERO_SVG}
 </div></section>
 <section class="wrap"><h2>시공 항목</h2>{svc_cards()}</section>
-<section class="wrap"><h2>교체 전과 후</h2>{BEFORE_AFTER}</section>
+<section class="wrap"><h2>시공사례</h2><p>실제 작업 현장의 교체 전·후 사진입니다.</p>{slider(CASES)}<p><a class="more" href="/cases/">시공사례 전체 보기 →</a></p></section>
 <section class="wrap"><h2>이런 증상이면 교체할 때입니다</h2>{signs}<p>두 가지 이상 해당하면 배관 사진을 보내 상담해 보세요.</p></section>
 <section class="wrap"><h2>에어컨119 테이핑 원칙</h2>{tips}<p><a class="more" href="/guide/">배관 보온 관리 가이드 보기 →</a></p></section>
 <section class="wrap"><h2>이런 현장을 작업합니다</h2><ul class="sites">{sites}</ul></section>
@@ -287,7 +339,7 @@ def build_services():
         body = f"""
 <section class="hero sm"><div class="wrap"><div class="svc-head">{ICONS[s['icon']]}<div><p class="eyebrow">에어컨119 시공 항목</p><h1>{s['name']}</h1><p class="lead">{esc(s['desc'])}</p></div></div></div></section>
 {blk}
-<section class="wrap"><h2>교체 전과 후</h2>{BEFORE_AFTER}</section>
+<section class="wrap"><h2>시공사례</h2>{slider(CASES)}<p><a class="more" href="/cases/">시공사례 전체 보기 →</a></p></section>
 <section class="wrap"><h2>에어컨119 {s['short']} 작업 기준</h2><ul class="checks">{lines}</ul></section>
 <section class="wrap"><h2>시공 순서</h2>{process_html()}</section>
 <section class="wrap"><h2>지역별 {s['short']}</h2><div class="chips">{sido_links}</div></section>
@@ -332,7 +384,9 @@ def build_region(r, idx, lst):
     cost_html = '<dl class="cost">' + "".join(f"<div><dt>{esc(R.choice(n))}</dt><dd>{esc(V(R.choice(t)))}</dd></div>" for n, t in costs) + "</dl>"
     tips = [V(R.choice(x)) for x in R.sample(C.TIPS, 3)]
     tips_html = '<ul class="checks">' + "".join(f"<li>{esc(x)}</li>" for x in tips) + "</ul>"
-    order = ["svc", "sites", "proc", "faq", "fact", "sign", "cost", "tip"]
+    pics = R.sample(CASES, 8)
+    case_h2 = R.choice(["에어컨119 시공사례", "실제 작업 사진", "최근 시공 현장 사진", "보온재 교체 전·후 사진", "작업 현장 모음"])
+    order = ["svc", "sites", "proc", "faq", "fact", "sign", "cost", "tip", "cases"]
     R.shuffle(order)
     blocks = {
         "svc": f'<section class="wrap"><h2>{f(R.choice(C.SVC_H2))}</h2>{cards}</section>',
@@ -343,6 +397,7 @@ def build_region(r, idx, lst):
         "sign": f'<section class="wrap"><h2>{f(R.choice(C.SIGN_H2))}</h2>{signs_html}</section>',
         "cost": f'<section class="wrap"><h2>{f(R.choice(C.COST_H2))}</h2>{cost_html}</section>',
         "tip": f'<section class="wrap"><h2>{f(R.choice(C.TIP_H2))}</h2>{tips_html}</section>',
+        "cases": f'<section class="wrap"><h2>{case_h2}</h2>{slider(pics)}<p><a class="more" href="/cases/">{R.choice(["사진 전체 보기 →", "시공사례 더 보기 →", "다른 현장 사진 보기 →"])}</a></p></section>',
     }
     body = f"""
 <section class="hero sm"><div class="wrap">
@@ -364,7 +419,8 @@ def build_region(r, idx, lst):
     webpage = {"@context": "https://schema.org", "@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title,
                "description": desc, "inLanguage": "ko-KR", "dateModified": TODAY, "isPartOf": {"@id": SITE_URL + "/#website"},
                "about": {"@id": SITE_URL + "/#business"}, "abstract": sum_txt,
-               "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["#summary .sum-lead"]}}
+               "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["#summary .sum-lead"]},
+               "primaryImageOfPage": {"@type": "ImageObject", "url": f"{SITE_URL}/assets/cases/{pics[0][0]}"}}
     svcs = [{"@context": "https://schema.org", "@type": "Service", "serviceType": x["name"], "name": f"{area_name} 에어컨 {x['name']}",
              "description": x["desc"], "areaServed": area, "provider": {"@id": SITE_URL + "/#business"}, "url": url} for x in SERVICES]
     DESCS[r["url"]] = desc
@@ -435,6 +491,23 @@ def build_guide():
           "에어컨 실외기 배관 보온재가 삭는 이유, 교체 신호, 아래에서 위로 감는 테이핑 방법, 드레인 호스 보온까지 정리했습니다.",
           body, [business_ld(), art, howto, faq_ld(GUIDE_FAQ)], [("홈", "/"), ("배관 보온 관리 가이드", "/guide/")]))
 
+def build_cases():
+    grid = '<div class="gallery">' + "".join(
+        f'<figure><span class="badge {k}">{BADGE[k]}</span><img src="/assets/cases/{fn}" alt="{esc(t)} {BADGE[k]} 사진 - 에어컨119" loading="lazy" decoding="async">'
+        f'<figcaption><b>{esc(t)}</b>{esc(d)}</figcaption></figure>' for fn, k, t, d in CASES) + "</div>"
+    body = f"""
+<section class="hero sm"><div class="wrap"><p class="eyebrow">에어컨119 시공사례</p><h1>에어컨 배관 보온재 교체 · 테이핑 시공사례</h1>
+<p class="lead">아파트 실외기실·난간, 다용도실, 상가 외벽, 주택 옥상까지 실제 작업한 현장의 교체 전·후 사진입니다.</p></div></section>
+<section class="wrap"><h2>한눈에 보기</h2>{slider(CASES, lazy=False)}</section>
+<section class="wrap"><h2>현장별 사진</h2>{grid}</section>
+{cta("우리 집 배관도 이렇게 바꾸고 싶다면 사진을 보내 주세요. 상담 " + PHONE)}
+"""
+    imgs = {"@context": "https://schema.org", "@type": "ImageGallery", "name": "에어컨119 시공사례",
+            "image": [{"@type": "ImageObject", "contentUrl": f"{SITE_URL}/assets/cases/{fn}", "name": f"{t} {BADGE[k]}", "description": d} for fn, k, t, d in CASES]}
+    write("/cases/", page("/cases/", "에어컨 배관 보온재 교체 시공사례 | 에어컨119",
+          f"삭은 에어컨 배관 보온재 교체, 테이핑 재시공 실제 현장 사진. 아파트·다용도실·상가 외벽·주택 옥상 시공사례. 상담 {PHONE}",
+          body, [business_ld(), imgs], [("홈", "/"), ("시공사례", "/cases/")]))
+
 def ai_files():
     svc = "\n".join(f"- [{s['name']}]({SITE_URL}/service/{s['slug']}/): {s['desc']}" for s in SERVICES)
     sido = "\n".join(f"- [{v['full']}]({SITE_URL}/area/{k}/)" for k, v in SIDO_INFO.items())
@@ -453,6 +526,7 @@ def ai_files():
 
 ## 자료
 - [에어컨 배관 보온재 관리 가이드]({SITE_URL}/guide/)
+- [시공사례 사진]({SITE_URL}/cases/)
 
 ## 시공 지역 (시·도)
 {sido}
@@ -507,6 +581,18 @@ h2{font-size:24px;margin:44px 0 16px;padding-left:12px;border-left:6px solid #ff
 .cta p{font-size:18px;font-weight:700;margin:0 0 16px}.cta .cta-btns{justify-content:center}
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ba figure{margin:0;background:#fff;border:1px solid #dde5ef;border-radius:14px;overflow:hidden}
 .ba svg{display:block;width:100%;height:auto}.ba figcaption{padding:12px 14px;font-size:15px;color:#3d4a5a}.ba figcaption b{display:block;color:#17212e}
+.slider{position:relative}
+.sl-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px 10px}
+.sl-track::-webkit-scrollbar{display:none}
+.sl-card,.gallery figure{position:relative;margin:0;background:#fff;border:1px solid #dde5ef;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(13,43,82,.06)}
+.sl-card{flex:0 0 calc((100% - 28px)/3);scroll-snap-align:start}
+.sl-card img,.gallery img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#e9eef5}
+.sl-card figcaption,.gallery figcaption{padding:12px 14px;font-size:14px;color:#3d4a5a}.sl-card figcaption b,.gallery figcaption b{display:block;color:#17212e;font-size:15px}
+.badge{position:absolute;top:10px;left:10px;z-index:2;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#fff}
+.badge.before{background:#5c6b7c}.badge.after{background:#ff5a1f}.badge.work{background:#16457c}
+.sl-btn{position:absolute;top:38%;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(13,43,82,.82);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.sl-prev{left:-8px}.sl-next{right:-8px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .summary{background:#fff;border:2px solid #8fc4ff;border-radius:16px;padding:4px 22px 16px;margin-top:28px}
 .summary h2{margin-top:20px}.sum-lead{font-size:17px;font-weight:600;margin:0 0 14px}
 .kv,.cost{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin:0}.kv div,.cost div{border-bottom:1px dashed #d4dde8;padding:6px 0}
@@ -520,12 +606,14 @@ h2{font-size:24px;margin:44px 0 16px;padding-left:12px;border-left:6px solid #ff
 .c-tel{background:#ff5a1f;color:#fff}.c-sms{background:#0d2b52;color:#fff}
 @media(min-width:861px){body{padding-bottom:0}}
 @media(max-width:860px){.gnb{display:none}.tel{margin-left:auto}.hero-in{grid-template-columns:1fr}.cards{grid-template-columns:1fr}
+.sl-card{flex-basis:78%}.sl-btn{display:none}.gallery{grid-template-columns:repeat(2,1fr);gap:10px}
 .steps{grid-template-columns:1fr 1fr}.sites,.checks,.kv,.cost{grid-template-columns:1fr}.callbar{display:flex}.cta{margin:40px 18px}}
 @media(max-width:420px){.tel{display:none}.ba{grid-template-columns:1fr}}
 """
 
 def statics():
     write("/assets/style.css", CSS.strip() + "\n")
+    write("/assets/slider.js", SLIDER_JS)
     write("/favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ff5a1f"/><text x="32" y="42" font-family="Arial,sans-serif" font-size="26" font-weight="900" text-anchor="middle" fill="#fff">119</text></svg>')
     from PIL import Image, ImageDraw, ImageFont
     def font(sz): return ImageFont.truetype("/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc", sz, index=1)
@@ -564,9 +652,13 @@ def main():
             p = os.path.join(OUT, n)
             shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     os.makedirs(OUT, exist_ok=True)
-    statics(); build_home(); build_services(); build_sido(); build_guide()
+    statics(); build_home(); build_services(); build_sido(); build_guide(); build_cases()
+    here = os.path.dirname(os.path.abspath(__file__))
+    os.makedirs(os.path.join(OUT, "assets/cases"), exist_ok=True)
+    for fn, *_ in CASES: shutil.copy(os.path.join(here, "cases", fn), os.path.join(OUT, "assets/cases", fn))
     pages = [("/", "에어컨119 | 에어컨 배관 보온재 교체·테이핑 전문", "1.0")]
     pages += [(f"/service/{s['slug']}/", f"에어컨 {s['name']} 전문 | 에어컨119", "0.9") for s in SERVICES]
+    pages.append(("/cases/", "에어컨 배관 보온재 교체 시공사례 | 에어컨119", "0.9"))
     pages.append(("/guide/", "에어컨 배관 보온재 교체 시기·테이핑 방법 정리 | 에어컨119", "0.8"))
     pages.append(("/area/", "에어컨 보온재 교체 시공 지역 | 에어컨119", "0.8"))
     pages += [(f"/area/{k}/", f"{v['short']} 에어컨 보온재 교체·배관 테이핑 시공 지역 | 에어컨119", "0.8") for k, v in SIDO_INFO.items()]
