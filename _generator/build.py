@@ -121,11 +121,21 @@ CASES = [
 ]
 BADGE = {"before": "시공 전", "after": "시공 후", "work": "작업 중"}
 
-def img(fn, alt, lazy=True):
-    """WebP 우선 + JPG 대체, 크기 지정(CLS 방지)"""
-    w = fn.rsplit(".", 1)[0] + ".webp"
-    return (f'<picture><source srcset="/assets/cases/{w}" type="image/webp">'
-            f'<img src="/assets/cases/{fn}" alt="{esc(alt)}" width="900" height="1200" loading="{"lazy" if lazy else "eager"}" decoding="async"></picture>')
+HERE = os.path.dirname(os.path.abspath(__file__))
+# 이미지 파일명을 검색어가 들어간 이름으로 (이미지 검색 SEO) — 원본은 _generator/cases/case-NN.jpg
+NAME = {fn: f"aircon-pipe-insulation-{k}-{fn[5:7]}" for fn, k, *_ in CASES}
+def _dims():
+    from PIL import Image
+    return {fn: Image.open(os.path.join(HERE, "cases", fn)).size for fn, *_ in CASES}
+DIMS = _dims()
+def curl(fn, ext="jpg"):
+    return f"/assets/cases/{NAME[fn]}.{ext}"
+
+def img(fn, alt, lazy=True, sizes="(max-width:860px) 58vw, 250px"):
+    """WebP(480·원본 2단계) 우선 + JPG 대체, 실제 가로·세로 지정(CLS 방지)"""
+    b = "/assets/cases/" + NAME[fn]; w, h = DIMS[fn]
+    return (f'<picture><source type="image/webp" srcset="{b}-480.webp 480w, {b}.webp {w}w" sizes="{sizes}">'
+            f'<img src="{b}.jpg" alt="{esc(alt)}" width="{w}" height="{h}" loading="{"lazy" if lazy else "eager"}" decoding="async"></picture>')
 
 def slider(items, lazy=True):
     cards = "".join(
@@ -189,6 +199,8 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, geo=None, og_type="w
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{SITE_URL}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{BRAND} 에어컨 실외기 배관 보온재 교체·테이핑">
 <meta property="og:locale" content="ko_KR">
 <meta property="article:modified_time" content="{TODAY}">
@@ -229,7 +241,7 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, geo=None, og_type="w
 def business_ld(area=None):
     return {"@context": "https://schema.org", "@type": "HVACBusiness", "@id": SITE_URL + "/#business", "name": BRAND,
             "alternateName": ["에어컨119 보온재", "에어컨 보온재 테이핑 에어컨119", "Aircon119"],
-            "logo": SITE_URL + "/apple-touch-icon.png", "image": SITE_URL + "/assets/og.png",
+            "logo": SITE_URL + "/apple-touch-icon.png", "image": [SITE_URL + "/assets/og.png"] + [SITE_URL + curl(fn) for fn, k, *_ in CASES if k == "after"][:4],
             "knowsAbout": ["에어컨 배관 보온재 교체", "에어컨 배관 테이핑", "실외기 배관 보온", "배관 결로", "드레인 호스 보온", "배관 새들 고정"],
             "url": SITE_URL + "/", "telephone": "+82-10-9413-4686",
             "description": "에어컨 실외기 배관 보온재 교체, 보온 테이핑 재시공, 배관 정리·고정 전문",
@@ -490,7 +502,7 @@ def build_region(r, idx, lst):
                "description": desc, "inLanguage": "ko-KR", "dateModified": TODAY, "isPartOf": {"@id": SITE_URL + "/#website"},
                "about": {"@id": SITE_URL + "/#business"}, "abstract": sum_txt,
                "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["#summary .sum-lead"]},
-               "primaryImageOfPage": {"@type": "ImageObject", "url": f"{SITE_URL}/assets/cases/{pics[0][0]}"}}
+               "primaryImageOfPage": {"@type": "ImageObject", "url": SITE_URL + curl(pics[0][0])}}
     svcs = [{"@context": "https://schema.org", "@type": "Service", "serviceType": x["name"], "name": f"{area_name} 에어컨 {x['name']}",
              "description": x["desc"], "areaServed": area, "provider": {"@id": SITE_URL + "/#business"}, "url": url} for x in SERVICES]
     DESCS[r["url"]] = desc
@@ -618,7 +630,7 @@ def build_guide_articles():
                "inLanguage": "ko-KR", "datePublished": "2026-12-18", "dateModified": TODAY, "keywords": ", ".join(g["kw"]),
                "author": {"@type": "Organization", "@id": SITE_URL + "/#business", "name": BRAND, "url": SITE_URL + "/about/"},
                "publisher": {"@id": SITE_URL + "/#business"}, "mainEntityOfPage": SITE_URL + path,
-               "image": [f"{SITE_URL}/assets/cases/{pics[0][0]}", f"{SITE_URL}/assets/og.png"], "abstract": g["sum"],
+               "image": [SITE_URL + curl(pics[0][0]), f"{SITE_URL}/assets/og.png"], "abstract": g["sum"],
                "about": [{"@type": "Thing", "name": k} for k in g["kw"]],
                "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["#summary .sum-lead"]}}
         lds = [art, faq_ld(g["faq"])]
@@ -686,18 +698,25 @@ def build_about():
     DESCS["/about/"] = f"{BRAND} 업체 소개"
 
 def build_cases():
+    sites, cnt = {}, {"before": 0, "after": 0, "work": 0}
+    for fn, k, t, d in CASES:
+        sites.setdefault(t, {})[k] = d; cnt[k] += 1
+    rows = [(t, v.get("before", "—"), " ".join(x for x in (v.get("work"), v.get("after")) if x) or "—") for t, v in sites.items()]
     grid = '<div class="gallery">' + "".join(
-        f'<figure><span class="badge {k}">{BADGE[k]}</span>{img(fn, t + " " + BADGE[k] + " 사진 - 에어컨119")}'
+        f'<figure><span class="badge {k}">{BADGE[k]}</span>{img(fn, t + " " + BADGE[k] + " 사진 - 에어컨119", sizes="(max-width:860px) 50vw, 250px")}'
         f'<figcaption><b>{esc(t)}</b>{esc(d)}</figcaption></figure>' for fn, k, t, d in CASES) + "</div>"
     body = f"""
 <section class="hero sm"><div class="wrap"><p class="eyebrow">에어컨119 시공사례</p><h1>에어컨 배관 보온재 교체 · 테이핑 시공사례</h1>
 <p class="lead">아파트 실외기실·난간, 다용도실, 상가 외벽, 주택 옥상까지 실제 작업한 현장의 교체 전·후 사진입니다.</p></div></section>
+<section class="wrap summary" id="summary"><h2>시공사례 요약</h2>
+<p class="sum-lead">{BRAND} 시공사례는 실제 작업 현장 {len(sites)}곳에서 직접 찍은 사진 {len(CASES)}장(시공 전 {cnt["before"]}장 · 작업 중 {cnt["work"]}장 · 시공 후 {cnt["after"]}장)입니다. 현장 유형은 아파트 실외기실·난간·외벽, 다용도실, 상가 외벽, 주택 옥상이며, 대부분 햇빛(자외선)에 삭은 보온재와 풀린 마감 테이프를 걷어내고 새 보온재로 감싼 뒤 아래에서 위로 테이핑해 마감했습니다.</p>
+{table_html(["현장", "시공 전 상태", "작업 내용"], rows, "에어컨119 현장별 배관 보온재 교체 기록")}</section>
 <section class="wrap"><h2>한눈에 보기</h2>{slider(CASES, lazy=False)}</section>
 <section class="wrap"><h2>현장별 사진</h2>{grid}</section>
 {cta("우리 집 배관도 이렇게 바꾸고 싶다면 사진을 보내 주세요. 상담 " + PHONE)}
 """
     imgs = {"@context": "https://schema.org", "@type": "ImageGallery", "name": "에어컨119 시공사례",
-            "image": [{"@type": "ImageObject", "contentUrl": f"{SITE_URL}/assets/cases/{fn}", "name": f"{t} {BADGE[k]}", "description": d} for fn, k, t, d in CASES]}
+            "image": [{"@type": "ImageObject", "contentUrl": SITE_URL + curl(fn), "thumbnailUrl": SITE_URL + "/assets/cases/" + NAME[fn] + "-480.webp", "width": DIMS[fn][0], "height": DIMS[fn][1], "name": f"{t} {BADGE[k]}", "caption": f"{t} {BADGE[k]} — {d}", "description": d, "encodingFormat": "image/jpeg", "creator": {"@type": "Organization", "name": BRAND, "@id": SITE_URL + "/#business"}, "creditText": BRAND, "copyrightNotice": f"© {BRAND}", "copyrightHolder": {"@id": SITE_URL + "/#business"}, "contentLocation": {"@type": "Place", "name": AREA_TEXT}, "representativeOfPage": i == 0} for i, (fn, k, t, d) in enumerate(CASES)]}
     write("/cases/", page("/cases/", "에어컨 배관 보온재 교체 시공사례 | 에어컨119",
           f"삭은 에어컨 배관 보온재 교체, 테이핑 재시공 실제 현장 사진. 아파트·다용도실·상가 외벽·주택 옥상 시공사례. 상담 {PHONE}",
           body, [business_ld(), imgs], [("홈", "/"), ("시공사례", "/cases/")]))
@@ -793,14 +812,16 @@ h2{font-size:24px;margin:44px 0 16px;padding-left:12px;border-left:6px solid #ff
 .sl-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px 10px}
 .sl-track::-webkit-scrollbar{display:none}
 .sl-card,.gallery figure{position:relative;margin:0;background:#fff;border:1px solid #dde5ef;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(13,43,82,.06)}
-.sl-card{flex:0 0 calc((100% - 28px)/3);scroll-snap-align:start}
-.sl-card img,.gallery img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#e9eef5}
+.sl-card{flex:0 0 calc((100% - 42px)/4);scroll-snap-align:start}
+.sl-card picture{display:block;background:#eef2f7}
+.sl-card img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}
+.gallery img{display:block;width:100%;height:auto;background:#eef2f7}
 .sl-card figcaption,.gallery figcaption{padding:12px 14px;font-size:14px;color:#3d4a5a}.sl-card figcaption b,.gallery figcaption b{display:block;color:#17212e;font-size:15px}
-.badge{position:absolute;top:10px;left:10px;z-index:2;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#fff}
+.badge{position:absolute;top:8px;left:8px;z-index:2;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;color:#fff}
 .badge.before{background:#5c6b7c}.badge.after{background:#ff5a1f}.badge.work{background:#16457c}
-.sl-btn{position:absolute;top:38%;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(13,43,82,.82);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.sl-btn{position:absolute;top:36%;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(13,43,82,.82);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .sl-prev{left:-8px}.sl-next{right:-8px}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
 .summary{background:#fff;border:2px solid #8fc4ff;border-radius:16px;padding:4px 22px 16px;margin-top:28px}
 .summary h2{margin-top:20px}.sum-lead{font-size:17px;font-weight:600;margin:0 0 14px}
 .kv,.cost{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin:0}.kv div,.cost div{border-bottom:1px dashed #d4dde8;padding:6px 0}
@@ -825,7 +846,7 @@ section[id]{scroll-margin-top:72px}
 .c-tel{background:#ff5a1f;color:#fff}.c-sms{background:#0d2b52;color:#fff}
 @media(min-width:861px){body{padding-bottom:0}}
 @media(max-width:860px){.gnb{display:none}.tel{margin-left:auto}.hero-in{grid-template-columns:1fr}.cards{grid-template-columns:1fr}
-.sl-card{flex-basis:78%}.sl-btn{display:none}.gallery{grid-template-columns:repeat(2,1fr);gap:10px}
+.sl-card{flex-basis:56%}.sl-btn{display:none}.gallery{grid-template-columns:repeat(2,1fr);gap:10px}
 .steps{grid-template-columns:1fr 1fr}.sites,.checks,.kv,.cost,.glist{grid-template-columns:1fr}.tbl{font-size:13.5px}.tbl th,.tbl td{padding:10px 8px}.tbl tbody th{white-space:normal}.callbar{display:flex}.cta{margin:40px 18px}}
 @media(max-width:420px){.tel{display:none}.ba{grid-template-columns:1fr}}
 """
@@ -853,6 +874,8 @@ def statics():
     write("/404.html", page("/404.html", "페이지를 찾을 수 없습니다 | 에어컨119", "요청하신 페이지가 없습니다.",
           '<section class="hero sm"><div class="wrap"><h1>페이지를 찾을 수 없습니다</h1><p class="lead">주소가 바뀌었거나 없는 페이지입니다.</p><div class="cta-btns"><a class="btn y" href="/">홈으로</a><a class="btn" href="/area/">시공지역 보기</a></div></div></section>'))
     write("/vercel.json", json.dumps({"framework": None, "buildCommand": "", "outputDirectory": ".", "cleanUrls": True, "trailingSlash": True,
+        "redirects": [{"source": f"/assets/cases/{fn.rsplit('.', 1)[0]}.{e}", "destination": f"/assets/cases/{NAME[fn]}.{e}", "permanent": True}
+                      for fn, *_ in CASES for e in ("jpg", "webp")],
         "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]},
                     {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"},
                                                     {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}]}]}, indent=2) + "\n")
@@ -864,7 +887,7 @@ def feeds(pages):
         if p in ("/", "/cases/"): sel = CASES
         elif p.startswith("/service/") or p == "/about/": sel = CASES[:6]
         else: return ""
-        return "".join(f"<image:image><image:loc>{SITE_URL}/assets/cases/{fn}</image:loc><image:title>{esc(t)} {BADGE[k]}</image:title></image:image>" for fn, k, t, _ in sel)
+        return "".join(f"<image:image><image:loc>{SITE_URL}{curl(fn)}</image:loc><image:title>{esc(t)} {BADGE[k]}</image:title><image:caption>{esc(d)}</image:caption></image:image>" for fn, k, t, d in sel)
     sm += [f"<url><loc>{SITE_URL}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority>{imgs(p)}</url>" for p, _, pr in pages]
     sm.append("</urlset>")
     write("/sitemap.xml", "\n".join(sm) + "\n")
@@ -885,8 +908,11 @@ def main():
     from PIL import Image
     for fn, *_ in CASES:
         src = os.path.join(here, "cases", fn)
-        shutil.copy(src, os.path.join(OUT, "assets/cases", fn))
-        Image.open(src).convert("RGB").save(os.path.join(OUT, "assets/cases", fn.rsplit(".", 1)[0] + ".webp"), "WEBP", quality=78, method=4)
+        base = os.path.join(OUT, "assets/cases", NAME[fn])
+        shutil.copy(src, base + ".jpg")
+        im = Image.open(src).convert("RGB")
+        im.save(base + ".webp", "WEBP", quality=78, method=4)
+        sm = im.copy(); sm.thumbnail((480, 480 * im.height // im.width)); sm.save(base + "-480.webp", "WEBP", quality=74, method=4)
     pages = [("/", "에어컨119 | 에어컨 배관 보온재 교체·테이핑 전문", "1.0")]
     pages += [(f"/service/{s['slug']}/", f"에어컨 {s['name']} 전문 | 에어컨119", "0.9") for s in SERVICES]
     pages.append(("/cases/", "에어컨 배관 보온재 교체 시공사례 | 에어컨119", "0.9"))

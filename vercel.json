@@ -4,6 +4,198 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/assets/cases/case-01.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-01.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-01.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-01.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-02.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-02.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-02.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-02.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-05.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-05.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-05.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-05.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-06.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-06.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-06.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-06.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-07.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-07.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-07.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-07.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-08.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-08.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-08.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-08.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-09.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-09.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-09.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-09.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-10.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-10.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-10.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-10.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-03.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-03.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-03.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-03.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-04.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-04.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-04.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-04.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-14.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-14.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-14.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-14.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-13.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-13.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-13.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-13.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-11.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-11.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-11.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-11.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-12.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-12.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-12.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-12.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-16.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-16.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-16.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-16.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-15.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-15.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-15.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-15.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-17.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-17.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-17.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-before-17.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-18.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-work-18.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-18.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-work-18.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-19.jpg",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-19.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cases/case-19.webp",
+      "destination": "/assets/cases/aircon-pipe-insulation-after-19.webp",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
